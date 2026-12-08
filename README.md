@@ -1,93 +1,83 @@
-# Castle Siege - 3D Medieval Battle Simulator
+# Castle Siege - 3D Medieval Battle Scene
 
 [Live Demo](https://psandis.github.io/castle3d/) | [GitHub](https://github.com/psandis/castle3d)
 
 ![Castle Screenshot](screenshot.png)
 
-An interactive 3D medieval battle simulator built with Three.js. Three armies of knights march toward a fortified castle from different directions while catapults launch boulders in parabolic arcs. Defend the keep with tower archers, raise the drawbridge, and command your forces through a medieval-themed control panel.
+An interactive 3D medieval scene built with Three.js: a great stone fortress with a moat, a day and night cycle, hills and mountains, an orc host at the gates and archers and knights on the walls. Everything you see is made in code or loaded from real character files. The assault itself (orcs charging, ladders, siege towers, catapults) is not built yet.
 
-## Live Features
+## What there is
 
-- **Fortified Castle** - Central keep with center tower, four corner towers with battlements and flags, perimeter walls with crenellations, animated drawbridge with chains, and a water moat with rounded corners
-- **Knight Armies** - Three groups (North, East, West) with animated walk cycles, marching in formation toward the castle walls. East and West forces attack in curved arc formations
-- **Catapult Siege** - Three catapults positioned behind the northern army. Click to fire individual catapults or launch a volley. Boulders fly in parabolic arcs with random scatter, spinning as they fall
-- **Tower Defenders** - Archer models stationed on the two front towers, facing the incoming attack
-- **Battle Sounds** - Marching loop plays while armies advance, bomb sound on each catapult launch
-- **Splash Screen** - Blur overlay entry screen with battle description and controls guide
-- **Performance Monitor** - Real-time FPS, draw calls, triangle count, and memory usage (top-right). Camera coordinates displayed bottom-right. Toggle with P key
+- **Fortress**: curtain wall, round corner towers, wall towers, a gatehouse with a portcullis and a drawbridge on chains, a keep with a great tower, halls and a cobbled yard. The stone, roof tiles, planks and cobblestones are textures generated in code, each with color, normal and roughness maps.
+- **Land**: rolling ground that rises into hills and snow-capped mountains, a lake and a river, a moat around the fortress, wind-blown grass, forests, rocks and a road to the gate.
+- **Water**: one shader for the moat, lake and river. Waves, the sky mirrored by the angle of view, the glint of the sun or the moon, depth color and foam on the shores.
+- **Day and night**: sunrise, day, sunset and night with sun, moon, stars, soft shadows, fog, torches and lit windows. A slider sets the time, and a button runs the cycle.
+- **Picture**: ambient occlusion, bloom, tone mapping, color grading, vignette, film grain and SMAA. Graphics can be high, medium or low, and the quality drops by itself if the frame rate is slow.
+- **Soldiers**: archers, knights and paladins on the walls and in the yard, and an orc host outside. They are real characters with skeletons and motion-captured animation (see Soldiers below).
 
 ## Controls
 
-- **Mouse/Touch** - Orbit and zoom the camera
-- **North / East / West** - March or halt knight groups (toggle)
-- **Fire Catapult** - Launch volley from all three catapults
-- **Click Catapult** - Fire a single catapult with random target
-- **Toggle Drawbridge** - Raise or lower the drawbridge with chain animation
-- **Camera Buttons** - Nudge camera position (Left, Right, Up, Down, Fwd, Back)
-- **P Key** - Toggle performance stats overlay
+- **Mouse or touch**: orbit and zoom the camera.
+- **Panel**: camera nudges, the drawbridge and portcullis, the time of day, the graphics level. The Battle buttons are placeholders until the assault is built.
+- **P**: toggle the performance overlay.
 
-## Knight Formations
+Address bar helpers for looking around: `?hour=18` sets the time, `?auto=0` stops the day cycle, `?splash=0` skips the title screen, `?quality=low` sets the graphics level and `?cam=x,y,z,tx,ty,tz` places the camera.
 
-| Group | Size | Formation | Direction |
-|-------|------|-----------|-----------|
-| **North** | 8 | 2 rows of 4 | Straight at the drawbridge |
-| **East** | 32 | 4 groups of 8, arc curve | East wall |
-| **West** | 128 | 8 groups of 16, arc curve (4 rows deep) | West wall |
+## Soldiers
 
-## Tech Stack
+Who stands where and what they do is in data files, not in code:
 
-- **Three.js** v0.174.0 - 3D rendering engine
-- **Vite** v6.2.2 - Dev server and bundler
-- **FBXLoader** - Knight character models with skeletal animation
-- **GLTFLoader** - Archer and catapult models
+- `src/data/soldiers.json`: the character files and their sizes, which animation clips are loaded, the posts along the walls, the squads on the ground, the orc camps and the settings of each brain.
+- `src/data/weapons.json`: the measures of the weapons.
+- `src/brains.js`: a brain decides what a soldier does, as a function `(soldier, delta, world)` that gives commands (`play`, `sequence`, `moveTo`). A smarter brain, for example one driven by an AI, is a function of the same shape.
+- `src/mixamo.js`: loads the characters and clips, clones them with `SkeletonUtils.clone`, gives each an `AnimationMixer`, fastens weapons to the hand bone and carries out the commands.
 
-## Project Structure
-
-```
-castle/
-├── src/
-│   ├── main.js          # Scene, castle geometry, characters, animation loop
-│   ├── controls.js      # Button event handlers and camera movement
-│   └── paths.json       # Knight and catapult motion path data
-├── public/
-│   ├── textures/
-│   │   ├── knights/     # Knight FBX/GLB models (walk, run, attack)
-│   │   ├── archer/      # Archer GLB model
-│   │   ├── catapult/    # Catapult GLB model
-│   │   ├── bricks.jpg   # Stone wall texture
-│   │   ├── roof.jpg     # Roof tile texture
-│   │   └── grass.jpg    # Ground texture
-│   └── sounds/          # March loop and catapult launch audio
-├── index.html           # Entry point, splash screen, controls UI
-├── vite.config.js       # Dev server config (port 5181)
-└── package.json
-```
+**The character and animation files are not in this repository.** They are Mixamo (Adobe) characters and clips, free to use in projects but not to redistribute, so they are kept out of git. Put them in `public/models/chars/<name>/model.fbx` and `public/models/anims/<clip>.fbx` (names as in `soldiers.json`). Without them the scene works, only the soldiers are missing.
 
 ## Getting Started
+
+Requires Node.js 22.12 or newer.
 
 ```bash
 npm install
 npm run dev
 ```
 
-Opens at `http://localhost:5181`
+Opens at `http://127.0.0.1:5181`. The first load takes a few seconds, because the terrain and the textures are made in code.
 
-## How It Works
+## Tech Stack
 
-### Castle Construction
-The castle is built as a `THREE.Group` containing all meshes - walls, towers, keep, battlements, flags, drawbridge, and chains. The drawbridge uses a pivot group for hinge-based rotation with chain meshes that dynamically stretch between wall anchors and the bridge.
+- **Three.js** v0.187.0 - 3D rendering
+- **Vite** v8.4.2 - dev server and bundler
+- **stats.js** - performance overlay
 
-### Character System
-Each character (knight, archer, catapult) is created with a motion path defined in `paths.json`. Knights load from FBX files with walk animations, wrapped in `THREE.Group` containers for proper origin centering. The animation mixer updates each frame, and position tracks are filtered to prevent root motion snap-back on loop.
+## Project Structure
 
-### Motion Paths
-Paths are defined as start positions with waypoints. Knights use segment-based routing with smooth turn interpolation. Characters face their movement direction automatically. Arc formations are generated programmatically - outer groups start further from the castle, creating a curved battle line.
+```
+castle3d/
+├── src/
+│   ├── main.js          # Scene, camera, loop and how the parts are put together
+│   ├── sky.js           # Sun, moon, stars, lights, fog and the day cycle
+│   ├── terrain.js       # Land, moat, grass, forests and rocks
+│   ├── water.js         # Water shader
+│   ├── textures.js      # Textures made in code
+│   ├── fortress.js      # The fortress
+│   ├── post.js          # Occlusion, bloom, color grading and edge smoothing
+│   ├── mixamo.js        # Loading, cloning and animating the soldiers
+│   ├── brains.js        # What the soldiers do
+│   ├── weapons.js       # Weapons made from weapons.json
+│   ├── fx.js            # Particles and projectiles (not used yet)
+│   ├── controls.js      # Panel buttons
+│   └── data/            # soldiers.json, weapons.json
+├── public/sounds/       # Audio
+├── index.html           # Entry point, title screen and panel
+└── vite.config.js       # Dev server (127.0.0.1:5181)
+```
 
-### Catapult Physics
-Boulders follow a parametric parabolic arc: X and Z are linearly interpolated from start to target, Y follows `arcHeight * 4t(1-t)` for the parabola. Boulders spin on two axes during flight and are removed on impact.
+## Credits
+
+Characters and animations: [Mixamo](https://www.mixamo.com) by Adobe, not included. Sounds: freesound.org community. See the licence below for the code.
 
 ## License
 
 See [MIT](LICENSE)
-
----

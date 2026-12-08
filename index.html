@@ -36,6 +36,17 @@
             overflow-y: auto;
         }
 
+        #timeSlider {
+            width: 100%;
+            margin: 4px 0 8px;
+            accent-color: #d4a843;
+        }
+
+        #timeLabel {
+            float: right;
+            color: #d4a843;
+        }
+
         .panel-header {
             text-align: center;
             color: #d4a843;
@@ -316,7 +327,14 @@
         </div>
 
         <div class="section">
+            <div class="section-title">Time of day <span id="timeLabel">17:30</span></div>
+            <input type="range" id="timeSlider" min="0" max="24" step="0.05" value="17.5">
+            <button class="controls-btn" id="toggleAuto">Day cycle: on</button>
+        </div>
+
+        <div class="section">
             <div class="section-title">Debug</div>
+            <button class="controls-btn" id="toggleQuality">Graphics: high</button>
             <button class="controls-btn" id="toggleStats">Toggle Stats (P)</button>
         </div>
     </div>

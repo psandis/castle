@@ -1,0 +1,8 @@
+{
+  "orcAxe": {
+    "haft": { "length": 1.05, "radius": 0.032, "color": "#5a3d22", "belowGrip": 0.22 },
+    "blade": { "width": 0.36, "height": 0.34, "thickness": 0.045, "color": "#8d9099", "fromTop": 0.1 },
+    "spike": { "length": 0.18, "radius": 0.04, "color": "#4a4c54" },
+    "butt": { "length": 0.1, "radius": 0.03, "color": "#4a4c54" }
+  }
+}

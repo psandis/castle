@@ -1,0 +1,234 @@
+{
+  "characters": {
+    "orc": {
+      "file": "Warrok_W_Kurniawan",
+      "height": 3.3,
+      "brighten": 2.6,
+      "weapon": {
+        "model": "orcAxe",
+        "bone": "RightHand",
+        "position": [
+          0,
+          0.06,
+          0
+        ],
+        "rotation": [
+          1.5708,
+          0,
+          0
+        ]
+      }
+    },
+    "knight": {
+      "file": "Knight_D_Pelegrini",
+      "height": 2.9,
+      "brighten": 1.5
+    },
+    "paladin": {
+      "file": "Paladin_W_Prop_J_Nordstrom",
+      "height": 2.9,
+      "brighten": 1.5
+    },
+    "archer": {
+      "file": "Erika_Archer_With_Bow_Arrow",
+      "height": 2.7,
+      "brighten": 1.4
+    }
+  },
+  "clips": [
+    "Standing_Draw_Arrow",
+    "Standing_Aim_Overdraw",
+    "Standing_Aim_Recoil",
+    "Standing_Equip_Bow",
+    "Walking",
+    "Running",
+    "Mutant_Walking",
+    "Mutant_Roaring",
+    "Roar",
+    "Standing_Taunt_Battlecry",
+    "Sword_And_Shield_Idle",
+    "Sword_And_Shield_Walk",
+    "Sword_And_Shield_Run",
+    "Sword_And_Shield_Slash",
+    "Sword_And_Shield_Attack",
+    "Sword_And_Shield_Death",
+    "Sword_And_Shield_Impact",
+    "Great_Sword_Idle",
+    "Great_Sword_Walk",
+    "Great_Sword_Run",
+    "Great_Sword_Slash",
+    "Two_Handed_Sword_Death",
+    "Climbing_Ladder",
+    "Start_Climbing_Ladder",
+    "Standing_Death_Forward_01",
+    "Standing_Death_Backward_01"
+  ],
+  "wallTop": 14,
+  "wallJitter": 1.2,
+  "walls": [
+    {
+      "axis": "x",
+      "at": 40,
+      "from": -43,
+      "to": 43,
+      "step": 6,
+      "yaw": 0,
+      "skipWithin": 15
+    },
+    {
+      "axis": "x",
+      "at": -40,
+      "from": -43,
+      "to": 43,
+      "step": 6,
+      "yaw": 3.14159265
+    },
+    {
+      "axis": "z",
+      "at": 46,
+      "from": -33,
+      "to": 33,
+      "step": 6,
+      "yaw": 1.57079633
+    },
+    {
+      "axis": "z",
+      "at": -46,
+      "from": -33,
+      "to": 33,
+      "step": 6,
+      "yaw": -1.57079633
+    }
+  ],
+  "wallPattern": [
+    {
+      "kind": "archer",
+      "brain": "archer"
+    },
+    {
+      "kind": "knight",
+      "brain": "guard"
+    },
+    {
+      "kind": "paladin",
+      "brain": "guard"
+    }
+  ],
+  "squads": [
+    {
+      "kind": "knight",
+      "brain": "swordDrill",
+      "count": 8,
+      "x": 0,
+      "z": 22,
+      "width": 22,
+      "depth": 6,
+      "yaw": 0
+    },
+    {
+      "kind": "paladin",
+      "brain": "swordDrill",
+      "count": 8,
+      "x": -22,
+      "z": 14,
+      "width": 16,
+      "depth": 12,
+      "yaw": 0
+    },
+    {
+      "kind": "paladin",
+      "brain": "swordDrill",
+      "count": 8,
+      "x": 22,
+      "z": 14,
+      "width": 16,
+      "depth": 12,
+      "yaw": 0
+    },
+    {
+      "kind": "knight",
+      "brain": "swordDrill",
+      "count": 6,
+      "x": -28,
+      "z": 47,
+      "width": 14,
+      "depth": 3,
+      "yaw": 0
+    },
+    {
+      "kind": "paladin",
+      "brain": "swordDrill",
+      "count": 6,
+      "x": 28,
+      "z": 47,
+      "width": 14,
+      "depth": 3,
+      "yaw": 0
+    }
+  ],
+  "camps": [
+    {
+      "count": 34,
+      "x": 0,
+      "z": 150,
+      "width": 100,
+      "depth": 44,
+      "yaw": 3.14159265,
+      "brain": "orcHost"
+    },
+    {
+      "count": 10,
+      "x": -140,
+      "z": 15,
+      "width": 36,
+      "depth": 60,
+      "yaw": 1.57079633,
+      "brain": "orcHost"
+    },
+    {
+      "count": 10,
+      "x": 140,
+      "z": 15,
+      "width": 36,
+      "depth": 60,
+      "yaw": -1.57079633,
+      "brain": "orcHost"
+    }
+  ],
+  "orcYawJitter": 0.7,
+  "brains": {
+    "archer": {
+      "sequence": [
+        "Standing_Draw_Arrow",
+        "Standing_Aim_Overdraw",
+        "Standing_Aim_Recoil"
+      ],
+      "startDelayMax": 4
+    },
+    "guard": {
+      "clip": "Sword_And_Shield_Idle",
+      "offsetMax": 3
+    },
+    "orcHost": {
+      "clips": [
+        "Standing_Taunt_Battlecry",
+        "Roar",
+        "Mutant_Roaring"
+      ],
+      "offsetMax": 3,
+      "speedRange": [
+        0.85,
+        1.15
+      ]
+    },
+    "swordDrill": {
+      "sequence": [
+        "Sword_And_Shield_Idle",
+        "Sword_And_Shield_Slash",
+        "Sword_And_Shield_Idle",
+        "Sword_And_Shield_Attack"
+      ],
+      "startDelayMax": 3
+    }
+  }
+}

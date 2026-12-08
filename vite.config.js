@@ -4,6 +4,8 @@ export default defineConfig(({ command }) => ({
   assetsInclude: ['**/*.glb', '**/*.fbx'],
   base: command === 'build' ? '/castle3d/' : '/',
   server: {
-    port: 5181
+    host: '127.0.0.1',
+    port: 5181,
+    strictPort: true
   }
 }))

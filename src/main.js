@@ -7,7 +7,7 @@ import { createTerrain, terrainHeight } from './terrain.js';
 import { createFortress, FORTRESS } from './fortress.js';
 import { createWater } from './water.js';
 import { createPost } from './post.js';
-import { loadMixamo, createMixamoCrowd } from './mixamo.js';
+import { loadCharacters, createCrowd } from './characters.js';
 import soldierConfig from './data/soldiers.json';
 import { makeBrain } from './brains.js';
 
@@ -92,11 +92,11 @@ export const dayNight = createDayNight({
 const water = createWater({ scene, atmosphere: dayNight.atmosphere });
 const urlParams = new URLSearchParams(location.search);
 
-// The soldiers: real characters with skeletons and motion-captured animation.
+// The soldiers: characters with skeletons and animation clips.
 // data/soldiers.json says who stands where and which brain (brains.js) steers them.
 let soldiers = null;
-loadMixamo().then(({ prototypes, library }) => {
-    soldiers = createMixamoCrowd({ scene, prototypes, library, world: { fortress: FORTRESS } });
+loadCharacters().then(({ prototypes }) => {
+    soldiers = createCrowd({ scene, prototypes, world: { fortress: FORTRESS } });
     const rand = (a, b) => a + Math.random() * (b - a);
     const brainFor = (name) => makeBrain(name, soldierConfig.brains[name]);
 

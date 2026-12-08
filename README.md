@@ -4,7 +4,7 @@
 
 ![Castle Screenshot](screenshot.png)
 
-An interactive 3D medieval scene built with Three.js: a great stone fortress with a moat, a day and night cycle, hills and mountains, an orc host at the gates and archers and knights on the walls. Everything you see is made in code or loaded from real character files. The assault itself (orcs charging, ladders, siege towers, catapults) is not built yet.
+An interactive 3D medieval scene built with Three.js: a great stone fortress with a moat, a day and night cycle, hills and mountains, an orc host at the gates. Almost everything you see is made in code; the orc is a free character file. The assault itself (orcs charging, ladders, siege towers, catapults) is not built yet.
 
 ## What there is
 
@@ -13,7 +13,7 @@ An interactive 3D medieval scene built with Three.js: a great stone fortress wit
 - **Water**: one shader for the moat, lake and river. Waves, the sky mirrored by the angle of view, the glint of the sun or the moon, depth color and foam on the shores.
 - **Day and night**: sunrise, day, sunset and night with sun, moon, stars, soft shadows, fog, torches and lit windows. A slider sets the time, and a button runs the cycle.
 - **Picture**: ambient occlusion, bloom, tone mapping, color grading, vignette, film grain and SMAA. Graphics can be high, medium or low, and the quality drops by itself if the frame rate is slow.
-- **Soldiers**: archers, knights and paladins on the walls and in the yard, and an orc host outside. They are real characters with skeletons and motion-captured animation (see Soldiers below).
+- **Soldiers**: an orc host outside the gates, with a skeleton and animation clips from a free character file (see Soldiers below). Defenders on the walls are not there yet, because no free animated model has been found for them.
 
 ## Controls
 
@@ -27,12 +27,12 @@ Address bar helpers for looking around: `?hour=18` sets the time, `?auto=0` stop
 
 Who stands where and what they do is in data files, not in code:
 
-- `src/data/soldiers.json`: the character files and their sizes, which animation clips are loaded, the posts along the walls, the squads on the ground, the orc camps and the settings of each brain.
+- `src/data/soldiers.json`: the character files and their sizes, the posts along the walls, the squads on the ground, the camps and the settings of each brain.
 - `src/data/weapons.json`: the measures of the weapons.
 - `src/brains.js`: a brain decides what a soldier does, as a function `(soldier, delta, world)` that gives commands (`play`, `sequence`, `moveTo`). A smarter brain, for example one driven by an AI, is a function of the same shape.
-- `src/mixamo.js`: loads the characters and clips, clones them with `SkeletonUtils.clone`, gives each an `AnimationMixer`, fastens weapons to the hand bone and carries out the commands.
+- `src/characters.js`: loads the characters, clones them with `SkeletonUtils.clone`, gives each an `AnimationMixer`, fastens weapons to the hand bone and carries out the commands.
 
-**The character and animation files are not in this repository.** They are Mixamo (Adobe) characters and clips, free to use in projects but not to redistribute, so they are kept out of git. Put them in `public/models/chars/<name>/model.fbx` and `public/models/anims/<clip>.fbx` (names as in `soldiers.json`). Without them the scene works, only the soldiers are missing.
+The orc is `public/models/orc-cook.glb`, optimized with glTF-Transform (textures as WebP at 1024 px, 4.8 MB down to 1.2 MB). Its clips are `walk`, `idle`, `run`, `attack` and `hurt`.
 
 ## Getting Started
 
@@ -63,12 +63,13 @@ castle/
 │   ├── textures.js      # Textures made in code
 │   ├── fortress.js      # The fortress
 │   ├── post.js          # Occlusion, bloom, color grading and edge smoothing
-│   ├── mixamo.js        # Loading, cloning and animating the soldiers
+│   ├── characters.js    # Loading, cloning and animating the soldiers
 │   ├── brains.js        # What the soldiers do
 │   ├── weapons.js       # Weapons made from weapons.json
 │   ├── fx.js            # Particles and projectiles (not used yet)
 │   ├── controls.js      # Panel buttons
 │   └── data/            # soldiers.json, weapons.json
+├── public/models/       # The orc (GLB) and its licence
 ├── public/sounds/       # Audio
 ├── index.html           # Entry point, title screen and panel
 └── vite.config.js       # Dev server (127.0.0.1:5181)
@@ -76,7 +77,8 @@ castle/
 
 ## Credits
 
-Characters and animations: [Mixamo](https://www.mixamo.com) by Adobe, not included. Sounds: freesound.org community. See the licence below for the code.
+- **Orc:** "Orc Cook" from the free pack *Free Rigged Game Characters: Orc and War Boar* by Almighty ([almighty3d on itch.io](https://almighty3d.itch.io/free-rigged-orc-and-war-boar), [almighty.you](https://almighty.you/game-characters)), CC0 1.0 (public domain). The licence text is in `public/models/LICENSE-orc-cook.txt`. Optimized for this scene.
+- **Sounds:** freesound.org community.
 
 ## License
 

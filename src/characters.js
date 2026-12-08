@@ -1,80 +1,33 @@
 import * as THREE from 'three';
-import { FBXLoader } from 'three/examples/jsm/loaders/FBXLoader.js';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import * as SkeletonUtils from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { terrainHeight } from './terrain.js';
 import config from './data/soldiers.json';
 import { makeWeapon } from './weapons.js';
 
-// Soldiers with real skeletons and real motion-captured animations (Mixamo characters and clips).
+// Characters with a skeleton and animation clips inside their GLB file (data/soldiers.json says which files).
 // A character is loaded once and cloned with SkeletonUtils.clone, because a plain clone would leave the bones tied to the original.
-// Every clone has its own AnimationMixer. The clips share the Mixamo skeleton, so any clip plays on any of the characters.
+// Every clone has its own AnimationMixer.
 
 const BASE = import.meta.env.BASE_URL;
-const loader = new FBXLoader();
-const load = (url) => new Promise((resolve, reject) => loader.load(url, resolve, undefined, reject));
+const loader = new GLTFLoader();
 
-export const CHARACTER_FILES = Object.fromEntries(Object.entries(config.characters).map(([k, v]) => [k, v.file]));
-export const CLIP_FILES = config.clips;
-
-// A walk that carries the hips forward would drag the soldier away from the spot where the game places it.
-// The game moves the soldier, so the forward and sideways travel of the hips is removed and only the bob up and down stays.
-function removeRootMotion(clip) {
-    clip.tracks.forEach((track) => {
-        if (/Hips\.position$/.test(track.name)) {
-            const v = track.values;
-            const x0 = v[0];
-            const z0 = v[2];
-            for (let i = 0; i < v.length; i += 3) {
-                v[i] = x0;
-                v[i + 2] = z0;
-            }
-        }
-    });
-    return clip;
-}
-
-// The materials of the loaded characters are changed to ones that answer to the light of the scene like the rest of it,
-// and lifted by a factor from the config, because the textures of some characters are very dark.
-function brightenMaterials(model, factor) {
-    const convert = (m) => {
-        const s = new THREE.MeshStandardMaterial({
-            map: m.map, normalMap: m.normalMap, alphaMap: m.alphaMap,
-            transparent: m.transparent, opacity: m.opacity, side: m.side,
-            color: m.color ? m.color.clone().multiplyScalar(factor) : new THREE.Color(factor, factor, factor),
-            roughness: 0.8, metalness: 0.05
-        });
-        if (s.map) s.map.colorSpace = THREE.SRGBColorSpace;
-        return s;
-    };
-    model.traverse((o) => {
-        if (o.isMesh) o.material = Array.isArray(o.material) ? o.material.map(convert) : convert(o.material);
-    });
-}
-
-export async function loadMixamo() {
-    const kinds = Object.keys(CHARACTER_FILES);
-    const [models, clips] = await Promise.all([
-        Promise.all(kinds.map((k) => load(`${BASE}models/chars/${CHARACTER_FILES[k]}/model.fbx`))),
-        Promise.all(CLIP_FILES.map((n) => load(`${BASE}models/anims/${n}.fbx`)))
-    ]);
+export async function loadCharacters() {
+    const kinds = Object.keys(config.characters);
+    const gltfs = await Promise.all(kinds.map((k) => loader.loadAsync(BASE + config.characters[k].file)));
     const prototypes = {};
     kinds.forEach((k, i) => {
-        const model = models[i];
-        brightenMaterials(model, config.characters[k].brighten || 1);
+        const model = gltfs[i].scene;
         const box = new THREE.Box3().setFromObject(model);
         const scale = config.characters[k].height / (box.max.y - box.min.y);
-        prototypes[k] = { model, scale, footOffset: -box.min.y * scale, weapon: config.characters[k].weapon || null };
+        const clips = {};
+        gltfs[i].animations.forEach((clip) => { clips[clip.name] = clip; });
+        prototypes[k] = { model, clips, scale, footOffset: -box.min.y * scale, weapon: config.characters[k].weapon || null };
     });
-    const library = {};
-    CLIP_FILES.forEach((n, i) => {
-        const clip = clips[i].animations[0];
-        clip.name = n;
-        library[n] = removeRootMotion(clip);
-    });
-    return { prototypes, library };
+    return { prototypes };
 }
 
-export function createMixamoCrowd({ scene, prototypes, library, world = {} }) {
+export function createCrowd({ scene, prototypes, world = {} }) {
     const group = new THREE.Group();
     scene.add(group);
     const soldiers = [];
@@ -94,7 +47,7 @@ export function createMixamoCrowd({ scene, prototypes, library, world = {} }) {
         if (proto.weapon) {
             let hand = null;
             object.traverse((o) => {
-                if (o.isBone && o.name.endsWith(proto.weapon.bone)) hand = o;
+                if (o.isBone && o.name === proto.weapon.bone) hand = o;
             });
             if (hand) {
                 const weapon = makeWeapon(proto.weapon.model);
@@ -118,19 +71,15 @@ export function createMixamoCrowd({ scene, prototypes, library, world = {} }) {
             // The brain decides, the commands below carry it out
             brain: null,
             target: null,
-            // Walks to a place and plays a clip while on the way. The brain is told when the soldier gets there.
-            moveTo(x, z, { speed = 2.2, clip = 'Walking', onArrive = null } = {}) {
-                this.target = { x, z, speed, onArrive };
-                this.play(clip, { fade: 0.3 });
-            },
             play(name, { fade = 0.25, once = false, speed = 1, offset = 0 } = {}) {
-                if (!actions[name]) actions[name] = mixer.clipAction(library[name]);
+                if (!proto.clips[name]) return null;
+                if (!actions[name]) actions[name] = mixer.clipAction(proto.clips[name]);
                 const next = actions[name];
                 next.reset();
                 next.setLoop(once ? THREE.LoopOnce : THREE.LoopRepeat, Infinity);
                 next.clampWhenFinished = once;
                 next.timeScale = speed;
-                next.time = offset;
+                next.time = offset % Math.max(0.01, proto.clips[name].duration);
                 next.play();
                 if (this.current && this.current !== next) next.crossFadeFrom(this.current, fade, false);
                 this.current = next;
@@ -141,12 +90,16 @@ export function createMixamoCrowd({ scene, prototypes, library, world = {} }) {
                 let i = 0;
                 const step = () => {
                     const a = this.play(names[i % names.length], { fade, once: true });
-                    const wait = Math.max(0.05, a.getClip().duration - fade);
-                    this.timer = wait;
+                    this.timer = a ? Math.max(0.05, a.getClip().duration - fade) : 1;
                     this.onTimer = () => { i++; step(); };
                 };
                 this.startSequence = step;
                 this.pending = delay;
+            },
+            // Walks to a place and plays a clip while on the way. The brain is told when the soldier gets there.
+            moveTo(x, z, { speed = 2.2, clip = 'walk', onArrive = null } = {}) {
+                this.target = { x, z, speed, onArrive };
+                this.play(clip, { fade: 0.3 });
             }
         };
         if (clip) soldier.play(clip, { offset: Math.random() * 2 });
@@ -177,7 +130,6 @@ export function createMixamoCrowd({ scene, prototypes, library, world = {} }) {
                     p.z += (dz / dist) * step;
                 }
             }
-            s.mixer.update(delta);
             if (s.pending !== undefined) {
                 s.pending -= delta;
                 if (s.pending <= 0) {
@@ -192,7 +144,7 @@ export function createMixamoCrowd({ scene, prototypes, library, world = {} }) {
                     s.onTimer();
                 }
             }
-            // stay on the ground
+            s.mixer.update(delta);
             s.holder.position.y = terrainHeight(s.holder.position.x, s.holder.position.z) + s.elevation;
         }
     }

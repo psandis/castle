@@ -2,6 +2,18 @@
 
 All notable changes to castle are documented in this file.
 
+## [2.0.1] - 2026-12-08 22:00
+
+### Changed
+
+- The soldiers use a free character, the CC0 Orc Cook by Almighty, which has a skeleton and animation clips (walk, idle, run, attack, hurt). It is optimized with glTF-Transform and kept in `public/models`. Credits are in the README.
+- `src/mixamo.js` is now `src/characters.js` and loads GLB files. The characters and what they do are in `src/data/soldiers.json`.
+- The README no longer says that knights and archers stand on the walls: no free animated model has been found for them.
+
+### Removed
+
+- All Mixamo characters and animations, and the code that loaded them. They were never in the repository.
+
 ## [2.0.0] - 2026-12-08 21:50
 
 A new scene made from the ground up.
@@ -13,7 +25,7 @@ A new scene made from the ground up.
 - Water shader for the moat, lake and river.
 - Day and night cycle with sun, moon, stars, soft shadows, fog, torches and lit windows, and a time slider.
 - Post-processing: ambient occlusion, bloom, tone mapping, color grading, vignette, film grain and SMAA, with a graphics level button and an automatic drop in quality when the frame rate is slow.
-- Soldiers with real skeletons and motion-captured animation (Mixamo, kept out of git): archers that draw, aim and shoot, knights and paladins on the walls, in the yard and on the bank, and an orc host with axes.
+- Soldiers with skeletons and animation: an orc host (see 2.0.1).
 - Data files for the soldiers and the weapons (`src/data`), and brains (`src/brains.js`) that decide what a soldier does, so that another brain, such as one driven by an AI, can be plugged in.
 - Particles and projectiles (`src/fx.js`), not used yet.
 

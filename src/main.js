@@ -619,6 +619,10 @@ function animate() {
     if (soldiers) soldiers.update(delta, timer.getElapsed());
 
     post.render(delta);
+    if (!firstFrameDrawn) {
+        firstFrameDrawn = true;
+        document.getElementById('loading')?.remove();
+    }
 
     // If the picture is slow on this computer, drop to a lighter quality by itself so that the camera stays smooth
     if (!autoTuned) {
@@ -639,6 +643,7 @@ function animate() {
         }
     }
 }
+let firstFrameDrawn = false;
 let autoTuned = false;
 let tuneFrames = 0;
 let tuneTime = 0;

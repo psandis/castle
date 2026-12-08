@@ -214,6 +214,34 @@
             box-shadow: 0 0 16px rgba(212, 168, 67, 0.4);
         }
 
+        #loading {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 18px;
+            background-color: #1e1208;
+            color: #d4a843;
+            font-family: 'MedievalSharp', serif;
+            font-size: 20px;
+        }
+
+        #loading .spinner {
+            width: 46px;
+            height: 46px;
+            border: 4px solid rgba(212, 168, 67, 0.25);
+            border-top-color: #d4a843;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
         #splash.hidden {
             display: none;
         }
@@ -280,6 +308,10 @@
 </head>
 
 <body>
+    <div id="loading">
+        <div class="spinner"></div>
+        <div>Raising the fortress...</div>
+    </div>
     <div id="splash">
         <div id="splash-content">
             <h1>Castle Siege</h1>
@@ -350,8 +382,13 @@
         });
     </script>
 
-    <script src="src/main.js" type="module"></script>
-    <script src="src/controls.js" type="module"></script>
+    <script type="module">
+        // Let the browser paint the loading screen first, then start the heavy setup of the scene
+        requestAnimationFrame(() => setTimeout(async () => {
+            await import('/src/main.js');
+            await import('/src/controls.js');
+        }, 0));
+    </script>
 </body>
 
 </html>

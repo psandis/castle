@@ -10,6 +10,8 @@ All notable changes to castle are documented in this file.
 - `src/mixamo.js` is now `src/characters.js` and loads GLB files. The characters and what they do are in `src/data/soldiers.json`.
 - The README no longer says that knights and archers stand on the walls: no free animated model has been found for them.
 
+- A loading screen shows at once and the scene is set up after the first paint, so the page is no longer blank while the terrain and textures are made (about 1.6 seconds of setup).
+
 ### Removed
 
 - All Mixamo characters and animations, and the code that loaded them. They were never in the repository.

@@ -1,6 +1,6 @@
 # Castle Siege - 3D Medieval Battle Scene
 
-[Live Demo](https://psandis.github.io/castle3d/) | [GitHub](https://github.com/psandis/castle3d)
+[Live Demo](https://psandis.github.io/castle/) | [GitHub](https://github.com/psandis/castle)
 
 ![Castle Screenshot](screenshot.png)
 
@@ -54,7 +54,7 @@ Opens at `http://127.0.0.1:5181`. The first load takes a few seconds, because th
 ## Project Structure
 
 ```
-castle3d/
+castle/
 ├── src/
 │   ├── main.js          # Scene, camera, loop and how the parts are put together
 │   ├── sky.js           # Sun, moon, stars, lights, fog and the day cycle

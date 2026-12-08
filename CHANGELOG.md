@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to castle3d are documented in this file.
+All notable changes to castle are documented in this file.
 
 ## [2.0.0] - 2026-12-08 21:50
 
@@ -23,6 +23,7 @@ A new scene made from the ground up.
 - `THREE.Clock` replaced by `THREE.Timer`.
 - Node.js 22.12 or newer is required (`engines`), and the deploy workflow uses Node 24 and the current actions.
 - The dev server listens on 127.0.0.1:5181.
+- The repository and the package are named castle (was castle3d), and the Pages address is `/castle/`.
 
 ### Removed
 

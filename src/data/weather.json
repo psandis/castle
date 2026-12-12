@@ -1,0 +1,8 @@
+{
+  "presets": [
+    { "name": "calm", "wind": [0.3, 0, 0.2], "gust": 0.2, "temperature": 15, "pressure": 101325, "rain": false },
+    { "name": "breeze", "wind": [4, 0, 1], "gust": 1.5, "temperature": 12, "pressure": 101000, "rain": false },
+    { "name": "storm", "wind": [13, 0, -4], "gust": 6, "temperature": 6, "pressure": 98500, "rain": true },
+    { "name": "frost", "wind": [-2, 0, 2], "gust": 0.8, "temperature": -20, "pressure": 103000, "rain": false }
+  ]
+}

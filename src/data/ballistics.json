@@ -1,0 +1,10 @@
+{
+  "arrow": { "mass": 0.065, "diameter": 0.01, "dragCoefficient": 2.0, "length": 0.82 },
+  "bow": { "drawForce": 450, "drawLength": 0.52, "efficiency": 0.7 },
+  "gravity": 9.81,
+  "airSpecificGasConstant": 287.05,
+  "rainDragFactor": 1.08,
+  "scatterDegrees": 1.1,
+  "windCorrection": 0.7,
+  "maxStuck": 250
+}

@@ -317,7 +317,9 @@ export function createFortress({ scene }) {
         shape.holes.push(hole);
         const block = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: false, curveSegments: 20 });
         b.custom(stone, block, { x: 0, y: 0, z: gz - depth });
-        b.box(plinth, width + 1.6, 3, depth + 1.6, 0, 1.5, gz - depth / 2);
+        // the foot of the gatehouse on both sides of the passage, which stays open
+        const foot = (width + 1.6 - gw) / 2;
+        for (const sx of [-1, 1]) b.box(plinth, foot, 3, depth + 1.6, sx * (gw + foot) / 2, 1.5, gz - depth / 2);
         // the tunnel floor and its dark roof of beams
         b.box(cobble, gw, 0.3, depth, 0, 0.1, gz - depth / 2);
         // corbelled gallery along the top of the front

@@ -144,6 +144,11 @@ export function createCrowd({ scene, prototypes, world = {} }) {
                     s.onTimer();
                 }
             }
+            // back to what it was doing after flinching from a hit
+            if (s.hurtUntil && performance.now() > s.hurtUntil) {
+                s.hurtUntil = 0;
+                if (s.resume) s.play(s.resume, { fade: 0.2 });
+            }
             s.mixer.update(delta);
             s.holder.position.y = terrainHeight(s.holder.position.x, s.holder.position.z) + s.elevation;
         }

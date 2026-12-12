@@ -2,6 +2,26 @@
 
 All notable changes to castle are documented in this file.
 
+## [2.1.0] - 2026-12-12 16:55
+
+### Added
+
+- Six archers on the front wall, in the gaps between the merlons. They stand ready and shoot one shot each when the **Archers: shoot** button is pressed. The arrows do not fly yet.
+- The archer is one model, `public/models/archer.glb`, put together from two CC0 packs by Quaternius. The motion of the shot is a separate file, `src/data/archer-shot.json`.
+
+### Changed
+
+- The camera can be zoomed closer.
+- The title screen text tells what the scene really does.
+
+### Fixed
+
+- The passage through the gatehouse is open: the foot of the gatehouse no longer blocks its lower part.
+
+### Removed
+
+- The camera nudge buttons, the North, East, West and Fire Catapult buttons and the code behind them.
+
 ## [2.0.1] - 2026-12-08 22:00
 
 ### Changed

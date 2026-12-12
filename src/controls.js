@@ -1,4 +1,4 @@
-import { toggleDrawbridge, toggleStatsDisplay, dayNight, cycleQuality, getQuality, shootArchers } from './main.js';
+import { toggleDrawbridge, toggleStatsDisplay, dayNight, cycleQuality, getQuality, cycleWeather, getWeather, shootArchers } from './main.js';
 
 document.getElementById('toggleDrawbridge').addEventListener('click', () => toggleDrawbridge());
 document.getElementById('shootArchers').addEventListener('click', () => shootArchers());
@@ -41,3 +41,9 @@ const qualityButton = document.getElementById('toggleQuality');
 const showQuality = () => { qualityButton.textContent = 'Graphics: ' + getQuality(); };
 qualityButton.addEventListener('click', () => { cycleQuality(); showQuality(); });
 showQuality();
+
+// Weather: it changes how the arrows fly
+const weatherButton = document.getElementById('toggleWeather');
+const showWeather = () => { weatherButton.textContent = 'Weather: ' + getWeather(); };
+weatherButton.addEventListener('click', () => { cycleWeather(); showWeather(); });
+showWeather();

@@ -2,6 +2,17 @@
 
 All notable changes to castle are documented in this file.
 
+## [2.2.0] - 2026-12-12 19:58
+
+### Added
+
+- The arrows fly: gravity, the drag of the air, wind with gusts, temperature, pressure and rain all count. An arrow stays where it hits: in the ground, in a wall or in an orc, which then flinches and carries it along.
+- A **Weather** button: calm, breeze, storm and frost.
+
+### Changed
+
+- The archers raise their upper body to the angle the arrow leaves at.
+
 ## [2.1.0] - 2026-12-12 16:55
 
 ### Added

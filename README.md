@@ -14,12 +14,13 @@ An interactive 3D medieval scene built with Three.js: a great stone fortress wit
 - **Day and night**: sunrise, day, sunset and night with sun, moon, stars, soft shadows, fog, torches and lit windows. A slider sets the time, and a button runs the cycle.
 - **Picture**: ambient occlusion, bloom, tone mapping, color grading, vignette, film grain and SMAA. Graphics can be high, medium or low, and the quality drops by itself if the frame rate is slow.
 - **Soldiers**: an orc host outside the gates, with a skeleton and animation clips from a free character file (see Soldiers below). 
-- **Archers**: six archers on the front wall shoot when called. Their arrows do not fly yet.
+- **Archers**: six archers on the front wall shoot when called.
+- **Arrows**: they fly with gravity, air drag, wind with gusts, temperature, pressure and rain, and stay in the ground, the walls or the orc they hit. An orc that is hit flinches and carries on. The values are estimates, not measurements.
 
 ## Controls
 
 - **Mouse or touch**: drag to orbit, scroll to zoom, right-drag to move.
-- **Panel**: the drawbridge and portcullis, **Archers: shoot**, the time of day, the graphics level.
+- **Panel**: the drawbridge and portcullis, **Archers: shoot**, the time of day, the weather, the graphics level.
 - **P**: toggle the performance overlay.
 
 Address bar helpers for looking around: `?hour=18` sets the time, `?auto=0` stops the day cycle, `?splash=0` skips the title screen, `?quality=low` sets the graphics level and `?cam=x,y,z,tx,ty,tz` places the camera.
@@ -35,7 +36,7 @@ Who stands where and what they do is in data files, not in code:
 
 The orc is `public/models/orc-cook.glb`, optimized with glTF-Transform (textures as WebP at 1024 px, 4.8 MB down to 1.2 MB). Its clips are `walk`, `idle`, `run`, `attack` and `hurt`.
 
-The archer is `public/models/archer.glb`, and the motion of the shot is in `src/data/archer-shot.json`. Where the archers stand and how far they may turn is in the `archers` part of `src/data/soldiers.json`. The bow, the string, the arrow and the quiver are drawn in code (`src/archers.js`).
+The archer is `public/models/archer.glb`, and the motion of the shot is in `src/data/archer-shot.json`. Where the archers stand and how far they may turn is in the `archers` part of `src/data/soldiers.json`. The bow, the string, the arrow and the quiver are drawn in code (`src/archers.js`). The arrow, the bow strength and the scatter are in `src/data/ballistics.json`, and the weather presets are in `src/data/weather.json`.
 
 ## Getting Started
 
@@ -69,8 +70,8 @@ castle/
 │   ├── characters.js    # Loading, cloning and animating the soldiers
 │   ├── brains.js        # What the soldiers do
 │   ├── archers.js       # The archers on the wall
-│   ├── arrows.js        # Arrow flight and hits (not used yet)
-│   ├── ballistics.js    # Drag, wind and gravity for the arrows (not used yet)
+│   ├── arrows.js        # Arrow flight and hits
+│   ├── ballistics.js    # Drag, wind and gravity for the arrows
 │   ├── weapons.js       # Weapons made from weapons.json
 │   ├── fx.js            # Particles and projectiles (not used yet)
 │   ├── controls.js      # Panel buttons

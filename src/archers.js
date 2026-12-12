@@ -127,7 +127,7 @@ export async function createArchers({ scene, arrows, getTargets }) {
         const mixer = new THREE.AnimationMixer(body);
         mixer.clipAction(clip).play();
         const spine = body.getObjectByName('spine_02');
-        return { holder, mixer, bow, tilt, spine, yaw: post.yaw, time: 0, wait: null, shooting: false, elevation: 0, heading: post.yaw, target: null };
+        return { holder, mixer, bow, tilt, spine, yaw: post.yaw, time: 0, wait: null, shooting: false, aimed: 0, elevation: 0, heading: post.yaw, target: null };
     });
 
     const from = new THREE.Vector3();
@@ -165,6 +165,8 @@ export async function createArchers({ scene, arrows, getTargets }) {
                     a.wait = null;
                     a.shooting = true;
                     a.target = pickTarget(a);
+                    // the upper body is raised to the same angle the arrow will leave at
+                    if (a.target) a.aimed = aim(a).elevation;
                 }
             }
             const before = a.time;
@@ -178,8 +180,7 @@ export async function createArchers({ scene, arrows, getTargets }) {
                 const dx = a.target.holder.position.x - a.holder.position.x;
                 const dz = a.target.holder.position.z - a.holder.position.z;
                 a.heading = Math.atan2(dx, dz) - Math.PI / 2;
-                const wanted = Math.atan2(a.target.holder.position.y + 1.6 - (a.holder.position.y + 2), Math.hypot(dx, dz)) + 0.03;
-                a.elevation += (wanted - a.elevation) * Math.min(1, delta * 3);
+                a.elevation += (a.aimed - a.elevation) * Math.min(1, delta * 3);
             } else {
                 a.heading = a.yaw;
                 a.elevation -= a.elevation * Math.min(1, delta * 3);

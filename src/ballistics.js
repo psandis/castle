@@ -83,5 +83,7 @@ export function aimAt(from, target, time) {
     dir.x += (Math.random() - 0.5) * scatter;
     dir.y += (Math.random() - 0.5) * scatter;
     dir.z += (Math.random() - 0.5) * scatter;
-    return { velocity: dir.normalize().multiplyScalar(speed), elevation: Math.asin(dir.y), distance };
+    dir.normalize();
+    const elevation = Math.asin(dir.y); // read before dir is stretched to the speed
+    return { velocity: dir.multiplyScalar(speed), elevation, distance };
 }

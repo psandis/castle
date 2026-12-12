@@ -74,7 +74,7 @@
     "file": "models/archer.glb",
     "count": 6,
     "volleySpread": 0.35,
-    "loose": false,
+    "loose": true,
     "aimDegrees": 10,
     "scale": 1.45,
     "posts": [

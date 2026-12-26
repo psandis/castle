@@ -1,3 +1,5 @@
+import { winchX, winchZ } from './siege.js';
+import { createRam } from './ram.js';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import {
@@ -257,6 +259,7 @@ export function createFortress({ scene }) {
         [-HX, 0, HZ * 2, 'z', -1],
         [HX, 0, HZ * 2, 'z', 1]
     ];
+    const ram = createRam(scene, Builder, { wood, iron, timber });
     wallRuns.forEach(([cx, cz, length, axis, out]) => {
         if (axis === 'x') {
             b.box(plinth, length, 3, T + 1.6, cx, 1.5, cz);
@@ -489,8 +492,48 @@ export function createFortress({ scene }) {
         bridgePivot.add(attach);
         return { mesh, attach, anchor: new THREE.Vector3(sx, 12.5, FORTRESS.gateZ + 0.3) };
     });
+    // A timber windlass and ratchet on each side of the courtyard entrance.
+    const winches = winchX.map(x => {
+        const base = new THREE.Group();
+        base.position.set(x, 0.14, winchZ);
+        const posts = new Builder();
+        posts.box(timber, 3.4, 0.3, 1.7, 0, 0.15, 0);
+        for (const side of [-1, 1]) {
+            posts.box(wood, 0.4, 2.3, 0.5, side * 1.15, 1.15, 0);
+            posts.box(iron, 0.5, 0.32, 0.6, side * 1.15, 2.1, 0);
+        }
+        const torchX = Math.sign(x) * 2.15;
+        posts.cyl(timber, 0.1, 0.16, 3.1, torchX, 0, -2.35, 8);
+        posts.cyl(iron, 0.31, 0.14, 0.42, torchX, 2.94, -2.35, 8);
+        posts.build(base);
+        const flame = new THREE.Mesh(new THREE.OctahedronGeometry(0.27),
+            new THREE.MeshBasicMaterial({ color: 0xffc258, toneMapped: false }));
+        flame.position.set(torchX, 3.65, -2.35);
+        const light = new THREE.PointLight(0xffbf79, 45, 10, 1.8);
+        light.position.copy(flame.position);
+        base.add(flame, light);
+        const drum = new THREE.Group();
+        const axle = new Builder();
+        function cylinder(material, r, length, x) {
+            axle.custom(material, new THREE.CylinderGeometry(r, r, length, 18),
+                { x, rz: Math.PI / 2 });
+        }
+        cylinder(timber, 0.54, 2, 0);
+        cylinder(iron, 0.2, 3.5, 0);
+        for (let i = -4; i <= 4; i++) cylinder(chainMaterial, 0.62, 0.1, i * 0.17);
+        cylinder(iron, 0.85, 0.17, 1.5);
+        for (let i = 0; i < 8; i++) {
+            axle.custom(iron, new THREE.BoxGeometry(0.2, 1.96, 0.14), { x: 1.5, rx: i * Math.PI / 8 });
+        }
+        axle.build(drum);
+        drum.position.y = 1.5;
+        base.add(drum);
+        return { base, drum, light, flame };
+    });
+    let siegeBridge = null;
     const bridgeRaised = -Math.PI / 2 + 0.04;
     let gateOpen = false;
+    let assault = false;
 
     // ---------- banners ----------
     const uTime = { value: 0 };
@@ -555,8 +598,17 @@ export function createFortress({ scene }) {
 
     function update(delta, time) {
         uTime.value = time;
+        for (const { flame, light } of winches) {
+            const flicker = Math.sin(time * 16 + flame.position.x) * 0.1;
+            flame.scale.y = 1.7 + flicker * 3;
+            light.intensity = 45 * (1 + flicker);
+        }
         const k = 1 - Math.exp(-2.6 * delta);
-        bridgePivot.rotation.x += ((gateOpen ? 0 : bridgeRaised) - bridgePivot.rotation.x) * k;
+        if (siegeBridge === null) {
+            bridgePivot.rotation.x += ((gateOpen || assault ? 0 : bridgeRaised) - bridgePivot.rotation.x) * k;
+        } else {
+            bridgePivot.rotation.x = bridgeRaised * (1 - siegeBridge ** 2);
+        }
         portcullis.position.y += ((gateOpen ? FORTRESS.gateHeight + 0.5 : 0) - portcullis.position.y) * k;
         chains.forEach((c) => {
             c.attach.getWorldPosition(chainEnd);
@@ -572,7 +624,30 @@ export function createFortress({ scene }) {
     return {
         group,
         update,
+        ram,
+        updateSiege(state) {
+            ram.update(state);
+            siegeBridge = state.mode === 'ram' ? state.bridge : null;
+            winches.forEach(({ base, drum }, i) => {
+                if (siegeBridge === null) base.removeFromParent();
+                else if (!base.parent) group.add(base);
+                const broken = !state.winches[i];
+                drum.rotation.x = broken ? state.bridge * 11 : state.winches[i] * 0.02;
+                drum.rotation.z = broken ? -0.55 : 0;
+                drum.position.y = broken ? 1 : 1.5;
+                drum.position.z = broken ? -0.55 : 0;
+            });
+            // Widen the existing deck and move its chains clear of the pushers.
+            bridgePivot.scale.x = state.mode === 'ram' ? 1.4 : 1;
+            for (const chain of chains) chain.anchor.x = chain.attach.position.x * bridgePivot.scale.x;
+            portcullis.rotation.x = state.mode === 'ram' ? -0.035 * Math.min(1, state.strikes / 8) : 0;
+        },
+        setAssault(active, breached) {
+            assault = active;
+            gateOpen = breached;
+        },
         toggleDrawbridge() {
+            if (assault) return;
             gateOpen = !gateOpen;
         },
         get gateOpen() {

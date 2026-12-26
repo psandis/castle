@@ -30,7 +30,7 @@ export function makeArrowMesh() {
 
 const UP = new THREE.Vector3(0, 1, 0);
 
-export function createArrows({ scene, getTargets, solids = [] }) {
+export function createArrows({ scene, getTargets, onHit, ram, solids = [] }) {
     const template = makeArrowMesh();
     const flying = [];
     const stuck = [];
@@ -62,6 +62,7 @@ export function createArrows({ scene, getTargets, solids = [] }) {
 
     function hitSoldier(arrow) {
         for (const soldier of getTargets()) {
+            if (soldier.dead) continue;
             const base = soldier.holder.position;
             const dx = arrow.position.x - base.x;
             const dz = arrow.position.z - base.z;
@@ -88,9 +89,7 @@ export function createArrows({ scene, getTargets, solids = [] }) {
         place(arrow);
         arrow.mesh.updateMatrixWorld(true);
         (bone || soldier.holder).attach(arrow.mesh);
-        if (!soldier.hurtUntil && soldier.current) soldier.resume = soldier.current.getClip().name;
-        soldier.play('hurt', { once: true, fade: 0.1 });
-        soldier.hurtUntil = performance.now() + 700;
+        onHit(soldier);
     }
 
     function update(delta, time) {
@@ -103,6 +102,22 @@ export function createArrows({ scene, getTargets, solids = [] }) {
                 previous.copy(arrow.position);
                 step(arrow.position, arrow.velocity, wind, delta / steps);
                 direction.copy(arrow.velocity).normalize();
+                // Resolve the moving cover before testing bodies underneath it.
+                if (ram.group.visible && Math.abs(arrow.position.x - ram.cart.position.x) < 3.6 &&
+                    Math.abs(arrow.position.z - ram.cart.position.z) < 7 && arrow.position.y < 7) {
+                    raycaster.set(previous, direction);
+                    raycaster.far = previous.distanceTo(arrow.position);
+                    const hit = raycaster.intersectObject(ram.cart, true)[0];
+                    if (hit) {
+                        arrow.position.copy(hit.point);
+                        place(arrow);
+                        ram.cart.attach(arrow.mesh);
+                        keep(arrow);
+                        stats.wall++;
+                        done = true;
+                        break;
+                    }
+                }
                 const soldier = hitSoldier(arrow);
                 if (soldier) {
                     fasten(arrow, soldier);
@@ -144,5 +159,12 @@ export function createArrows({ scene, getTargets, solids = [] }) {
         }
     }
 
-    return { shoot, update, stats };
+    function clear() {
+        for (const arrow of flying) arrow.mesh.removeFromParent();
+        for (const mesh of stuck) mesh.removeFromParent();
+        flying.length = stuck.length = 0;
+        for (const key of Object.keys(stats)) stats[key] = 0;
+    }
+
+    return { shoot, update, stats, clear };
 }

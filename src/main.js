@@ -10,6 +10,10 @@ import { createArchers } from './archers.js';
 import { weather, nextWeather } from './ballistics.js';
 import { loadCharacters, createCrowd } from './characters.js';
 import soldierConfig from './data/soldiers.json';
+import { createHealthBars } from './health.js';
+import { siegeX } from './siege.js';
+import { createBattle } from './battle.js';
+import { createFire } from './fire.js';
 import { makeBrain } from './brains.js';
 
 const BASE = import.meta.env.BASE_URL;
@@ -52,7 +56,10 @@ camDiv.style.cssText = 'position:absolute;bottom:12px;right:12px;background-colo
 document.body.appendChild(camDiv);
 
 // Toggle stats with P key
-let statsVisible = true;
+let statsVisible = false;
+camDiv.style.display = perfDiv.style.display = 'none';
+perfDiv.style.top = 'auto';
+perfDiv.style.bottom = '76px';
 
 export function toggleStatsDisplay() {
     statsVisible = !statsVisible;
@@ -89,6 +96,7 @@ export const dayNight = createDayNight({
     windowMaterials: fortress.windowMaterials,
     torchSpots: fortress.torchSpots
 });
+const fire = createFire(scene);
 // Water in the moat, the lake and the river
 const water = createWater({ scene, atmosphere: dayNight.atmosphere });
 const urlParams = new URLSearchParams(location.search);
@@ -96,7 +104,7 @@ const urlParams = new URLSearchParams(location.search);
 // The soldiers: characters with skeletons and animation clips.
 // data/soldiers.json says who stands where and which brain (brains.js) steers them.
 let soldiers = null;
-loadCharacters().then(({ prototypes }) => {
+const crowdReady = loadCharacters().then(({ prototypes }) => {
     soldiers = createCrowd({ scene, prototypes, world: { fortress: FORTRESS } });
     const rand = (a, b) => a + Math.random() * (b - a);
     const brainFor = (name) => makeBrain(name, soldierConfig.brains[name]);
@@ -134,14 +142,90 @@ loadCharacters().then(({ prototypes }) => {
             orc.brain = brainFor(camp.brain);
         }
     });
-}).catch((e) => console.error('The soldiers could not be loaded', e));
+});
 
 // Archers on the wall and the arrows they loose
-const arrows = createArrows({ scene, getTargets: () => (soldiers ? soldiers.soldiers : []), solids: [fortress.group] });
+let battle;
+let updateHealthBars;
+let orcs = [];
+const hud = document.getElementById('battleHud');
+const arrows = createArrows({ scene, ram: fortress.ram, onHit: s => battle.hit(s), getTargets: () => (soldiers ? soldiers.soldiers : []), solids: [fortress.group] });
 let archers = null;
-createArchers({ scene, arrows, getTargets: () => (soldiers ? soldiers.soldiers : []) })
-    .then((created) => { archers = created; })
-    .catch((e) => console.error('The archers could not be loaded', e));
+Promise.all([crowdReady, createArchers({ scene, arrows, getTargets: () => soldiers.soldiers })])
+    .then(([, created]) => {
+        archers = created;
+        orcs = soldiers.soldiers.filter(s => s.kind === 'orc');
+        battle = createBattle(orcs, archers.guards, soldierConfig.battle, archers.patrol);
+        updateHealthBars = createHealthBars(orcs, [...archers.guards, ...archers.patrol], soldierConfig.battle);
+    }).catch(error => {
+        document.getElementById('report').textContent = 'Troops failed to load';
+        console.error(error);
+    });
+
+export function battleStatus() {
+    if (!battle) return null;
+    return {
+        ...battle.state,
+        gateMax: soldierConfig.battle.gateHealth,
+        minimumCrew: soldierConfig.battle.minimumCrew,
+        orcMax: soldierConfig.battle.orcHealth,
+        total: orcs.length,
+        wounded: orcs.filter(s => !s.dead && s.hp < soldierConfig.battle.orcHealth).length,
+        saboteurs: orcs.filter(s => s.saboteur && !s.dead).length,
+        guardTotal: archers.guards.length,
+        yardGuards: archers.patrol.filter(g => !g.dead).length,
+        wallArchers: archers.archers.length - (battle.state.mode === 'ram' ? 0 : archers.guards.length),
+        hits: arrows.stats.hits,
+        shots: arrows.stats.shot,
+        guards: archers.guards.filter(g => !g.dead).length
+    };
+}
+
+let followRam = false;
+let watchSabotage = false;
+controls.addEventListener('start', () => { followRam = watchSabotage = false; });
+function viewSabotage() {
+    followRam = false;
+    watchSabotage = true;
+    camera.position.set(0, 10, 17);
+    controls.target.set(0, 1.8, 29);
+    controls.update();
+}
+export function viewGate() {
+    watchSabotage = false;
+    if (battle?.state.phase === 'lost') {
+        followRam = false;
+        camera.position.set(40, 40, 56);
+        controls.target.set(0, 8, 2);
+        controls.update();
+        return;
+    }
+    followRam = battle?.state.mode === 'ram';
+    if (followRam) {
+        const z = battle.state.ramZ;
+        camera.position.set(siegeX + 16, 10, z + 15);
+        controls.target.set(siegeX, 2.5, z);
+        controls.update();
+        return;
+    }
+    camera.position.set(14, 14, 88);
+    controls.target.set(0, 5, 50);
+    controls.update();
+}
+
+export function toggleBattle(mode = 'gate') {
+    const start = battle.state.phase === 'ready';
+    arrows.clear();
+    const wasFollowing = followRam || watchSabotage;
+    battle.reset(start, start ? mode : 'gate');
+    if (start && mode === 'ram') viewSabotage();
+    else if (wasFollowing) viewGate();
+    fortress.updateSiege(battle.state);
+    soldiers.world.inBattle = start;
+    archers.deployGuards(battle.state.mode === 'ram');
+    archers.setAutomatic(start);
+    fortress.setAssault(start, false);
+}
 export const shootArchers = () => archers?.volley();
 export function cycleWeather() {
     return nextWeather().name;
@@ -166,7 +250,7 @@ export function cycleQuality() {
 }
 export const getQuality = () => post.quality;
 if (urlParams.has('hour')) dayNight.setHour(parseFloat(urlParams.get('hour')));
-if (urlParams.get('auto') === '0') dayNight.setAuto(false);
+if (urlParams.has('auto')) dayNight.setAuto(urlParams.get('auto') === '1');
 if (urlParams.get('splash') === '0') document.getElementById('splash')?.classList.add('hidden');
 // Camera Position
 camera.position.set(120, 70, 190);
@@ -192,17 +276,45 @@ function animate() {
     updatePerfMonitor();
     requestAnimationFrame(animate);
     timer.update();
-    const delta = timer.getDelta();
+    const delta = Math.min(timer.getDelta(), 0.1);
     controls.update();
     dayNight.update(delta);
     terrain.update(timer.getElapsed());
     water.update(timer.getElapsed());
 
+    if (battle) {
+        const active = battle.state.phase === 'active';
+        const previousBridge = battle.state.bridge;
+        battle.update(delta);
+        if (active) {
+            if (battle.state.mode === 'ram') {
+                fortress.updateSiege(battle.state);
+                if (watchSabotage && battle.state.bridge > 0) {
+                    if (battle.state.bridge === 1) viewGate();
+                    else if (!previousBridge) {
+                        camera.position.set(19, 10, 70);
+                        controls.target.set(0, 5, 52);
+                        controls.update();
+                    }
+                }
+                if (followRam) {
+                    const shift = battle.state.ramZ - controls.target.z;
+                    camera.position.z += shift;
+                    controls.target.z += shift;
+                }
+            }
+            fortress.setAssault(true, battle.state.gate === 0);
+            if (battle.state.phase !== 'active') archers.setAutomatic(false);
+            if (battle.state.phase === 'lost' && followRam) viewGate();
+        }
+    }
+    if (battle) fire.update(delta, timer.getElapsed(), battle.state.lit, dayNight.atmosphere.light);
     fortress.update(delta, timer.getElapsed());
     if (soldiers) soldiers.update(delta, timer.getElapsed());
     if (archers) archers.update(delta);
     arrows.update(delta, timer.getElapsed());
 
+    updateHealthBars?.(camera, !hud.hidden);
     post.render(delta);
     if (!firstFrameDrawn) {
         firstFrameDrawn = true;

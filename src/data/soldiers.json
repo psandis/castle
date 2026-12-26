@@ -6,16 +6,9 @@
       "weapon": {
         "model": "orcAxe",
         "bone": "R_Hand",
-        "position": [
-          0,
-          0,
-          0
-        ],
-        "rotation": [
-          0,
-          0,
-          0
-        ]
+        "position": [-0.065, 0.263, -0.084],
+        "rotation": [0, 0.644, 1.5708],
+        "gripClip": "attack"
       }
     }
   },
@@ -70,9 +63,27 @@
       ]
     }
   },
+  "battle": {
+    "orcHealth": 100,
+    "guardHealth": 100,
+    "arrowDamage": 55,
+    "axeDamage": 25,
+    "gateHealth": 2500,
+    "ramDamage": 250,
+    "winchHealth": 100,
+    "patrolSpeed": 4.7,
+    "swordDamage": 35,
+    "swordInterval": 1.45,
+    "bridgeSeconds": 2.4,
+    "ramInterval": 2.6,
+    "ramSpeed": 2.2,
+    "minimumCrew": 3,
+    "strikeInterval": 1.6,
+    "speed": 5.2
+  },
   "archers": {
     "file": "models/archer.glb",
-    "count": 6,
+    "count": 8,
     "volleySpread": 0.35,
     "loose": true,
     "aimDegrees": 10,
@@ -113,7 +124,9 @@
         "y": 14,
         "z": 39.9,
         "yaw": -1.5708
-      }
+      },
+      { "x": 28.1, "y": 14, "z": 39.9, "yaw": -1.5708 },
+      { "x": -28.1, "y": 14, "z": 39.9, "yaw": -1.5708 }
     ]
   }
 }

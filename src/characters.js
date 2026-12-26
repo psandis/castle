@@ -22,10 +22,30 @@ export async function loadCharacters() {
         const scale = config.characters[k].height / (box.max.y - box.min.y);
         const clips = {};
         gltfs[i].animations.forEach((clip) => { clips[clip.name] = clip; });
+        // Keep the fingers curled around the haft even in the open-handed run and idle clips.
+        const weapon = config.characters[k].weapon;
+        if (weapon?.gripClip) {
+            const fingers = new Set();
+            model.getObjectByName(weapon.bone).children.forEach(child =>
+                child.traverse(bone => fingers.add(bone.name)));
+            const grip = clips[weapon.gripClip];
+            for (const track of grip.tracks) {
+                if (!fingers.has(track.name.split('.')[0])) continue;
+                const pose = track.values.slice(0, track.getValueSize());
+                for (const clip of Object.values(clips)) {
+                    const finger = clip.tracks.find(t => t.name === track.name);
+                    if (!finger) continue;
+                    for (let i = 0; i < finger.values.length; i += pose.length) finger.values.set(pose, i);
+                }
+            }
+        }
         prototypes[k] = { model, clips, scale, footOffset: -box.min.y * scale, weapon: config.characters[k].weapon || null };
     });
     return { prototypes };
 }
+
+const flameGeometry = new THREE.OctahedronGeometry(0.24);
+const flameMaterial = new THREE.MeshBasicMaterial({ color: 0xffa53a, toneMapped: false });
 
 export function createCrowd({ scene, prototypes, world = {} }) {
     const group = new THREE.Group();
@@ -44,13 +64,20 @@ export function createCrowd({ scene, prototypes, world = {} }) {
             }
         });
         // A weapon is fastened to the bone of the hand and so follows every move of it
+        let weapon;
+        let flame;
         if (proto.weapon) {
             let hand = null;
             object.traverse((o) => {
                 if (o.isBone && o.name === proto.weapon.bone) hand = o;
             });
             if (hand) {
-                const weapon = makeWeapon(proto.weapon.model);
+                weapon = makeWeapon(proto.weapon.model);
+                // The blade burns when the orc goes to set the castle on fire
+                flame = new THREE.Mesh(flameGeometry, flameMaterial);
+                flame.position.y = 0.78;
+                flame.visible = false;
+                weapon.add(flame);
                 weapon.scale.setScalar(1 / proto.scale);
                 weapon.position.set(...proto.weapon.position).multiplyScalar(1 / proto.scale);
                 weapon.rotation.set(...proto.weapon.rotation);
@@ -67,7 +94,12 @@ export function createCrowd({ scene, prototypes, world = {} }) {
         const mixer = new THREE.AnimationMixer(object);
         const actions = {};
         const soldier = {
-            kind, holder, mixer, actions, elevation, current: null,
+            kind, holder, mixer, actions, elevation, current: null, weapon, flame,
+            arms: ['R', 'L'].map(side => [
+                object.getObjectByName(side + '_Upperarm'),
+                object.getObjectByName(side + '_Forearm'),
+                object.getObjectByName(side + '_Hand')
+            ]),
             // The brain decides, the commands below carry it out
             brain: null,
             target: null,
@@ -107,10 +139,44 @@ export function createCrowd({ scene, prototypes, world = {} }) {
         return soldier;
     }
 
+    // Aim the shoulder and elbow at the crossbar after applying the walk cycle.
+    const target = new THREE.Vector3();
+    const local = new THREE.Vector3();
+    const direction = new THREE.Vector3();
+    const turn = new THREE.Quaternion();
+    function push(s) {
+        s.arms.forEach(([upper, forearm, hand], i) => {
+            if (!upper || !forearm || !hand) return;
+            target.copy(s.holder.position);
+            target.x += i ? -0.35 : 0.35;
+            target.y += 1.65;
+            target.z -= 0.9;
+            for (const [bone, child] of [[upper, forearm], [forearm, hand]]) {
+                local.copy(target);
+                bone.parent.worldToLocal(local);
+                local.sub(bone.position).normalize();
+                direction.copy(child.position).normalize().applyQuaternion(bone.quaternion);
+                bone.quaternion.premultiply(turn.setFromUnitVectors(direction, local));
+            }
+        });
+    }
+
     function update(delta, time = 0) {
         world.time = time;
         for (const s of soldiers) {
-            if (s.brain) s.brain(s, delta, world);
+            if (s.weapon) s.weapon.visible = !s.crew;
+            if (s.flame) {
+                s.flame.visible = s.torch != null && !s.dead;
+                s.flame.scale.set(1, 1.7 + 0.4 * Math.sin(time * 17 + s.holder.id), 1);
+            }
+            if (s.dead) {
+                s.fall = Math.min(1, s.fall + delta * 1.6);
+                s.holder.rotation.x = -1.5 * s.fall ** 2;
+                s.holder.position.y = s.deathY + 0.45 * s.fall;
+                if (s.fall < 1) s.mixer.update(delta);
+                continue;
+            }
+            if (s.brain && !world.inBattle && !s.hurt) s.brain(s, delta, world);
             if (s.target) {
                 const p = s.holder.position;
                 const dx = s.target.x - p.x;
@@ -144,13 +210,9 @@ export function createCrowd({ scene, prototypes, world = {} }) {
                     s.onTimer();
                 }
             }
-            // back to what it was doing after flinching from a hit
-            if (s.hurtUntil && performance.now() > s.hurtUntil) {
-                s.hurtUntil = 0;
-                if (s.resume) s.play(s.resume, { fade: 0.2 });
-            }
             s.mixer.update(delta);
-            s.holder.position.y = terrainHeight(s.holder.position.x, s.holder.position.z) + s.elevation;
+            s.holder.position.y = s.floor ?? terrainHeight(s.holder.position.x, s.holder.position.z) + s.elevation;
+            if (s.crew) push(s);
         }
     }
 

@@ -176,7 +176,7 @@ export function createDayNight({ scene, renderer, camera, windowMaterials = [], 
         return { flame, stick, light, phase: Math.random() * 10 };
     });
 
-    const state = { hour: 17.5, auto: true, speed: 0.08 }; // speed: game hours per real second
+    const state = { hour: 9, auto: false, speed: 0.08 }; // speed: game hours per real second
     // What other parts of the scene need to know about the sky, such as the water that reflects it
     const atmosphere = {
         sunDir: new THREE.Vector3(0, 1, 0),

@@ -2,6 +2,24 @@
 
 All notable changes to castle are documented in this file.
 
+## [2.3.0] - 2026-12-26 19:29
+
+### Added
+
+- **Attack on foot**: orcs from three camps storm the gate, the archers fire on their own, three guards defend the gate, and both sides take damage and die.
+- **Start ram siege**: a covered ram with a crew, replacements for the fallen, axe fighters beside it and a camera that follows it.
+- Two saboteurs attack the courtyard winches to drop the drawbridge. The ram waits until the bridge is down.
+- Two yard guards with swords hunt the saboteurs. If they kill both in time, the bridge stays up. Afterwards they take their post behind the gate and fight the orcs that break through. In the ram siege the castle falls only when both are dead.
+- When the castle falls, orcs with burning axes set fire to the buildings and the fire spreads to the keep and the great tower. **View fire** shows it.
+- A battle display and health bars, toggled with **H**, a gate view, victory and defeat, and a reset button.
+- Tests for the battle logic: `npm test`.
+
+### Changed
+
+- Eight archers on the front wall instead of six.
+- The scene starts at 09:00 with the day cycle off, and the performance overlay is hidden at first.
+- The orc holds the axe in its palm with closed fingers, and the overhead swing is timed again.
+
 ## [2.2.0] - 2026-12-12 19:58
 
 ### Added

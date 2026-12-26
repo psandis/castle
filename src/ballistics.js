@@ -67,7 +67,7 @@ export function aimAt(from, target, time) {
         }
         return { height: travelled >= distance ? p.y - target.y : -999, drift: (p.x - target.x) * side.x + (p.z - target.z) * side.z, dir };
     };
-    let low = -0.9;
+    let low = -1.4; // steep shots at the foot of the wall
     let high = 0.7;
     let heading = 0;
     let result;

@@ -277,8 +277,10 @@ export function createSiege(orcs, rules, state, advance, animate, patrol, hit) {
                 const row = state.ramZ <= 54 ? rank - 2 : rank;
                 const x = siegeX + (row % 5 - 2) * 1.9;
                 const z = state.ramZ + 7 + Math.floor(row / 5) * 2.3;
-                if (advance(unit, x, z, dt)) {
-                    animate(unit, 'idle');
+                // In place they walk along with the ram. Switching clips here every frame would freeze the legs.
+                const inPlace = Math.hypot(x - p.x, z - p.z) < 0.3;
+                if (advance(unit, x, z, dt, inPlace ? 'walk' : 'run')) {
+                    if (!state.pushing) animate(unit, 'idle');
                     unit.holder.rotation.y = Math.PI;
                 }
             } else {

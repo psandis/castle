@@ -2,6 +2,12 @@
 
 All notable changes to castle are documented in this file.
 
+## [2.3.1] - 2026-12-26 19:57
+
+### Fixed
+
+- The legs of the orcs that follow the ram move again. They walk along with it instead of sliding.
+
 ## [2.3.0] - 2026-12-26 19:29
 
 ### Added

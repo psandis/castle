@@ -165,6 +165,32 @@ test('two infiltrators release the drawbridge before the ram can cross', () => {
     assert.deepEqual(state.winches, [100, 100]);
 });
 
+test('the orcs behind the moving ram keep walking instead of restarting their clips', () => {
+    const { state, orcs, reset, update } = setup(20);
+    reset(true, 'ram');
+    orcs.slice(4, -2).forEach((unit, i) => {
+        unit.flank = false;
+        unit.delay = 0;
+        unit.holder.position.set(i % 2 ? 4 : -4, 0, 116);
+    });
+    // let them catch up on the road, then watch them while the ram rolls
+    for (let i = 0; i < 300; i++) update(1 / 60);
+    const plays = new Map();
+    for (const unit of orcs) unit.play = clip => plays.set(unit, [...(plays.get(unit) ?? []), clip]);
+    const followers = orcs.filter(u => u.staged && !u.station && !u.saboteur);
+    assert.ok(followers.length > 3);
+    const before = followers.map(u => u.holder.position.z);
+    for (let i = 0; i < 60; i++) {
+        update(1 / 60);
+        assert.ok(state.pushing);
+    }
+    followers.forEach((unit, i) => {
+        assert.ok(unit.holder.position.z < before[i] - 1, 'follows the ram');
+        assert.ok((plays.get(unit) ?? []).length <= 2, 'clip restarted ' + plays.get(unit)?.length + ' times');
+        assert.equal(unit.motion, 'walk');
+    });
+});
+
 function courtyard(delay) {
     const patrol = [-1, 1].map(side => ({ side, holder: new Group() }));
     const battle = setup(10, {}, patrol);

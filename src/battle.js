@@ -17,7 +17,7 @@ function animate(unit, clip) {
     unit.play(clip, { fade: 0.15 });
 }
 
-function advance(unit, x, z, dt) {
+function advance(unit, x, z, dt, clip = 'run') {
     const p = unit.holder.position;
     const dx = x - p.x, dz = z - p.z;
     const distance = Math.hypot(dx, dz);
@@ -34,7 +34,7 @@ function advance(unit, x, z, dt) {
     p.z = step === distance ? z : p.z + dz * step / distance;
     unit.vx = dx * step / (distance * dt);
     unit.vz = dz * step / (distance * dt);
-    animate(unit, 'run');
+    animate(unit, clip);
     return step === distance;
 }
 
